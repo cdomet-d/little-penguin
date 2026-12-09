@@ -56,12 +56,12 @@ _proof:
 	$(call run,cat /dev/fortytwo)
 
 	$(call section,Valid Write Operation)
-	$(call run,echo cdomet-d > /dev/fortytwo)
+	$(call run,echo cdomet-d > /dev/fortytwo,;,echo $?)
 	
 	$(call section,Invalid Write Operation)
-	$(call run,echo cdomet-di > /dev/fortytwo)
+	$(call run,echo cdomet-di > /dev/fortytwo,;,echo $?)
 
 	$(call section,Invalid Write Operation)
-	$(call run,echo > /dev/fortytwo)
+	$(call run,echo > /dev/fortytwo,;,echo $?)
 log: 
 	dmesg -T | tail -5

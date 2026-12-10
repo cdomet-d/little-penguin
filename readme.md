@@ -25,6 +25,7 @@ For many years, a white-flippered form of the little penguin found only in North
 			- [Links](#links)
 	- [ex05 - Misc Character Driver](#ex05---misc-character-driver)
 	- [ex06 - Linux Next](#ex06---linux-next)
+	- [ex07](#ex07)
 	- [General applications sources](#general-applications-sources)
 
 ## ex00 - Building the kernel
@@ -186,7 +187,7 @@ That distinction matters because of where a device chooses to describe itself. L
 
 #### The descriptor triple: device vs interface
 
-When a USB device is plugged in, it must be configured. [That configuration is a conversation that happens between the host and the device at plug-in time](./usb_config_negociation.md). In the course of that negotiation, the device sends information about itself in different structures called descriptors.
+When a USB device is plugged in, it must be configured. [That configuration is a conversation that happens between the host and the device at plug-in time](./usb_config_negociation.md). Over the course of that negotiation, the device sends information about itself in different structures called descriptors.
 
 Two of these descriptors carry a **class/subclass/protocol triple**:
 
@@ -342,7 +343,23 @@ The developpement process goes so:
 ![alt text](./.assets/linux_dev_cycle.png)
 `-next` trees are git trees aggregating the Linux subsystem trees as they get patched. The purpose is to have a place where all patches can live together before meeting in the main tree, as to detect breaking changes and incompatibilities ahead of time. They form the Linux-Next tree, which is, basically, a preview of what the mainline will look like after the next merge window.
 
-- [Working with Linux Next](https://www.kernel.org/doc/man-pages/linux-next.html)
+- [Working with Linux Next](https://www.kernel.org/doc/man-pages/linux-next.html).
+
+Yeah, IDK what else to tell you. Basically recompile the kernel again, following steps from ex01, and provide your log ! The end.
+
+## ex07
+
+- [The Linux Kernel Documentation for debugfs](https://www.kernel.org/doc/html/latest/filesystems/debugfs.html#id2)
+  - Good, basic explanations on how to do some stuff ; some parts might be outdated. Always check the kernel source code for accurate return values.
+- [Difference between mutexes and spinlocks](https://www.baeldung.com/cs/mutex-vs-spinlock-concurrent-parallel-distributed-programming)
+
+Internal kernel documentation (in includes/linux/debugfs.h)
+
+- Functions :
+  - debugfs_create_file
+  - debugfs_create_u64
+  - debugfs_remove_recursive
+  - debugfs_create_dir
 
 ## General applications sources
 

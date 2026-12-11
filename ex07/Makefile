@@ -10,7 +10,7 @@ GREEN  := \033[1;32m
 CYAN   := \033[1;36m
 YELLOW := \033[1;33m
 RESET  := \033[0m
-LOG    := proof_unload.log
+LOG    := proof.log
 
 define run
 	@printf '$(YELLOW)$$ %s$(RESET)\n' '$(1)'

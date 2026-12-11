@@ -1,7 +1,7 @@
 
 [1;36m━━ Device exists ━━[0m
 [1;33m$ ls -la /dev | grep forty[0m
-crw-rw-rw-  1 root root     10, 258 Nov  4 16:35 fortytwo
+crw-rw-rw-  1 root root     10, 258 Dec  9 16:29 fortytwo
 [1;32mExit status: 0
 [0m
 [1;36m━━ Read Operation ━━[0m
@@ -22,4 +22,4 @@ cdomet-d
 [1;33m$ echo > /dev/fortytwo[0m
 /bin/sh: line 1: echo: write error: Operation not permitted
 [1;31mExit status: 1
-[0ma
+[0m

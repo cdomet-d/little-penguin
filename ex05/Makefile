@@ -52,7 +52,7 @@ _proof:
 	$(call section,Device exists)
 	$(call run,ls -la /dev | grep forty)
 
-	$(call section,Read Operation)
+	$(call run,cat /dev/fortytwo)
 	$(call run,cat /dev/fortytwo)
 
 	$(call section,Valid Write Operation)
@@ -63,5 +63,6 @@ _proof:
 
 	$(call section,Invalid Write Operation)
 	$(call run,echo > /dev/fortytwo,;,echo $?)
+
 log: 
 	dmesg -T | tail -5

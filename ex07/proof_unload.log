@@ -1,0 +1,19 @@
+[1;36m━━ Unloading ━━[0m
+
+Expected:  Unloading should remove everything the module is reponsible for
+[1;33m$ rmmod debugfs[0m
+[1;32mExit status: 0
+
+[0m[1;33m$ dmesg -T | tail -5[0m
+[Fri Dec 11 14:33:10 2026] Cleaning up module.
+[Fri Dec 11 14:33:14 2026] Creating /sys/kernel/debug/fortytwo
+[Fri Dec 11 15:16:56 2026] Cleaning up module.
+[Fri Dec 11 15:17:31 2026] Creating /sys/kernel/debug/fortytwo
+[Fri Dec 11 15:17:36 2026] Cleaning up module.
+[1;32mExit status: 0
+
+[0m[1;33m$ ls -la /sys/kernel/debug/fortytwo[0m
+ls: cannot access '/sys/kernel/debug/fortytwo': No such file or directory
+[1;31mExit status: 2
+
+[0m

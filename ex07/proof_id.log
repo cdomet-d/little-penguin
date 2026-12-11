@@ -1,0 +1,29 @@
+[1;36m━━ /sys/kernel/debug/fortytwo/id ━━[0m
+
+Expected:  rw permissions for all users
+[1;33m$ ls -la /sys/kernel/debug/fortytwo/id[0m
+-rw-rw-rw- 1 root root 0 Dec 11 14:58 /sys/kernel/debug/fortytwo/id
+[1;32mExit status: 0
+
+[0m[1;36mRead Operation[0m
+Expected: return the student login.
+[1;33m$ cat /sys/kernel/debug/fortytwo/id[0m
+cdomet-d
+[1;32mExit status: 0
+
+[0m[1;36mWrite Operations[0m
+Expected: compare the input data to your student login.
+Expected: if it matches - return a successful write response.
+Expected: else - return an "invalid value" error.
+[1;33m$ echo cdomet-d > /sys/kernel/debug/fortytwo/id[0m
+[1;32mExit status: 0
+
+[0m[1;33m$ echo cdomet-di > /sys/kernel/debug/fortytwo/id[0m
+/bin/sh: line 1: echo: write error: Operation not permitted
+[1;31mExit status: 1
+
+[0m[1;33m$ echo > /sys/kernel/debug/fortytwo/id[0m
+/bin/sh: line 1: echo: write error: Operation not permitted
+[1;31mExit status: 1
+
+[0m

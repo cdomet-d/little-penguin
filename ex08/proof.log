@@ -1,0 +1,16 @@
+
+[1;36m━━ Device exists ━━[0m
+[1;33m$ ls -la /dev/reverse[0m
+crw------- 1 root root 10, 258 Dec 14 13:10 /dev/reverse
+[1;32mExit status: 0
+[0m
+[1;36m━━ Writing ━━[0m
+[1;33m$ echo "We are having SO much fun right now!!" > /dev/reverse[0m
+[1;32mExit status: 0
+[0m
+[1;36m━━ Reading ━━[0m
+Expected: Buffer should print backwards
+[1;33m$ cat /dev/reverse[0m
+!!won thgir nuf hcum OS gnivah era eW
+[1;32mExit status: 0
+[0m

@@ -5,56 +5,93 @@
 #include <linux/module.h>
 #include <linux/proc_fs.h>
 #include <linux/slab.h>
+#include <linux/namei.h>
+#include <linux/mount.h>
 
 static ssize_t list_mounts(struct file *fp, char __user *user, size_t size, loff_t *offs);
 
 static struct proc_dir_entry *mymounts;
 static struct path proc_root;
 
-// static struct node
-// {
-// 	struct dentry *dentry;
-// 	struct list_head ptrs;
-// };
+struct node
+{
+	struct vfsmount *mnt;
+	struct dentry *dentry;
+	struct list_head ptrs;
+};
 
-static struct proc_ops mount_ops = {
+static const struct proc_ops mount_ops = {
 	.proc_read = &list_mounts};
 
-static void walk_dentries(struct dentry *parent_directory)
+static void clear_list(struct path *path, struct node *mnt_cpy)
 {
-	LIST_HEAD(todo);
-	// struct node *n, *tmp;
+	path_put(path);
+	dput(mnt_cpy->dentry);
+	mntput(mnt_cpy->mnt);
+	list_del(&mnt_cpy->ptrs);
+	kfree(mnt_cpy);
+	return;
+}
+
+static void walk_dentries(char *buf, struct vfsmount *mnt, struct dentry *parent_directory,
+						  ssize_t depth)
+{
+	LIST_HEAD(to_treat);
+	struct node *mnt_cpy, *tmp;
 	struct dentry *child;
+	struct path path;
+	char *printable_path;
+
+	if (depth >= 32)
+		return;
 
 	spin_lock(&parent_directory->d_lock);
 	hlist_for_each_entry(child, &parent_directory->d_children, d_sib)
 	{
-		pr_info("dentry: %s\n", child->dentry);
-		// if (d_really_is_negative(child) || !d_is_dir(child))
-		// 	continue;
-		// n = kmalloc(sizeof(*n), GFP_ATOMIC);
-		// if (!n)
-		// 	break;
-		// n->dentry = dget(child);
-		// hlist_add_tail(&n->ptrs, &todo);
+		if (d_really_is_negative(child) || !(d_is_dir(child) || d_mountpoint(child)))
+			continue;
+
+		mnt_cpy = kmalloc(sizeof(*mnt_cpy), GFP_ATOMIC);
+		if (!mnt_cpy)
+			break;
+		mnt_cpy->mnt = mntget(mnt);
+		mnt_cpy->dentry = dget(child);
+
+		list_add_tail(&(mnt_cpy->ptrs), &to_treat);
 	}
 	spin_unlock(&parent_directory->d_lock);
 
-	// list_for_each_entry_safe(n, tmp, &todo, ptrs)
-	// {
-	// 	pr_info("dir: %s%s\n", n->dentry->d_name.name,
-	// 			d_mountpoint(n->dentry) ? " [mountpoint]" : "");
-	// 	walk_dentries(n->dentry);
-	// 	dput(n->dentry);
-	// 	list_del(&n->ptrs);
-	// 	kfree(n);
-	// }
+	list_for_each_entry_safe(mnt_cpy, tmp, &to_treat, ptrs)
+	{
+		path.mnt = mnt_cpy->mnt;
+		path.dentry = mnt_cpy->dentry;
+		path_get(&path);
+		follow_down(&path, 0);
+		if (d_mountpoint(mnt_cpy->dentry))
+		{
+			printable_path = d_path(&path, buf, PATH_MAX);
+			if (!IS_ERR(printable_path))
+				pr_info("IS MOUNTPOINT %pd	%s\n", mnt_cpy->dentry, printable_path);
+		}
+		walk_dentries(buf, mnt_cpy->mnt, mnt_cpy->dentry, depth + 1);
+		clear_list(&path, mnt_cpy);
+	}
 }
 
 static ssize_t list_mounts(struct file *fp, char __user *user, size_t size, loff_t *offs)
 {
+	ssize_t depth;
+	char *path_buf;
+
+	depth = 0;
+	path_buf = kmalloc(PATH_MAX, GFP_KERNEL);
+	if (!path_buf)
+		return -ENOMEM;
 	get_fs_root(current->fs, &proc_root);
-	walk_dentries(proc_root.dentry);
+	walk_dentries(path_buf, proc_root.mnt, proc_root.dentry, depth);
+	path_put(&proc_root);
+	kfree(path_buf);
+	pr_info("========\n");
 	return simple_read_from_buffer(user, size, offs, "Hello Fucking World\n", 21);
 }
 
